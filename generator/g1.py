@@ -152,7 +152,8 @@ def rpg(text):
             f1, op, f2, res, ind = p[:5]
             assert len(f1) <= 14 and len(op) <= 10 and len(f2) <= 14 and len(res) <= 14, ln
             hi = ind[1:] if ind.startswith('^') else ''
-            ind = '' if hi else ind
+            # A dash reserves a blank result column, as in --52 for READE equal.
+            ind = '' if hi else ind.replace('-', ' ')
             L.append(chk(' '*5 + 'C' + ' '*5 + f1.ljust(14) + op.ljust(10) + f2.ljust(14) + res.ljust(14) + ' '*7 + (hi.ljust(2) if hi else '  ') + ind))
         else:
             op, _, rest = ln.partition(' ')
@@ -430,7 +431,7 @@ ENDIF
     sc = sel or ("EVAL CSRSEL = CSRROW - %d\nIF CSRSEL < 1 OR CSRSEL > NSHOW OR CSRCOL < %d\nEVAL CSRSEL = 0\nENDIF\n" % (r0 - 1, lcol))
     t = t.replace('BASE + 10 <', 'BASE + %d <' % n)
     return t.replace('@SEL@', sc).replace('@FIND@', fd).replace('@DEF@', df).replace('@PRE@', pre).replace('@KEYS@', keys).replace('@ACTS@', acts).replace('@HID@', hid).replace('@FMT@', fmt).replace('@P@', P)
-OPC = set('EVAL IF ELSE ENDIF DOW ENDDO DO SELECT WHEN OTHER ENDSL EXSR LEAVE ITER AND OR NOT BEGSR ENDSR EXFMT WRITE READ READE READP CHAIN SETLL SETGT UPDATE DELETE UNLOCK MOVE TIME CALL PARM PLIST KLIST KFLD XLATE CLEAR RETURN OPEN CLOSE ADDDUR SUBDUR TEST DSPLY N D MS M H'.split())
+OPC = set('EVAL IF ELSE ENDIF DOW ENDDO DO SELECT WHEN OTHER ENDSL EXSR LEAVE ITER AND OR NOT BEGSR ENDSR EXFMT WRITE READ READE READP CHAIN SETLL SETGT UPDATE DELETE UNLOCK MOVE TIME CALL PARM PLIST KLIST KFLD XLATE CLEAR RETURN OPEN CLOSE ADDDUR SUBDUR TEST DSPLY N D MS M H CHECK CHECKR SUBST CAT P DIV MVR SCAN'.split())
 def check(name, lines, files):
     known = set(OPC)
     for f in files: known |= FIELDS.get(f, set()) | RECS.get(f, set()) | {f}
@@ -471,21 +472,24 @@ def check(name, lines, files):
         for tok in re.findall(r"[A-Z@#$][A-Z0-9_@#$]*", body):
             assert tok in known, (name, tok, l)
     assert all(v == 0 for v in depth.values()), (name, depth)
-def prog(name, files, dsp, dspecs, body, hx='', dspkw='', allow=()):
+def prog(name, files, dsp, dspecs, body, hx='', dspkw='', allow=(), *,
+         common=COMD, shared=COMSR, control_spec=True):
     fs = [F(f, m, 'A' if m == 'U' else ' ', True, 'DISK') for f, m in files]
     if dsp: fs.append(F(dsp, 'C', ' ', False, 'WORKSTN', ('INFDS(DSPINF) ' + dspkw).strip()))
-    cd = COMD
+    cd = common
     if not dsp:
-        cd = [l for l in COMD if not (l.startswith('     DDSPINF') or l.startswith('     D DSPSTS') or l.startswith('     D CSRLOC'))]
+        cd = [l for l in common if not (l.startswith('     DDSPINF') or l.startswith('     D DSPSTS') or l.startswith('     D CSRLOC'))]
         cd += [S('DSPSTS', 5, 0), S('CSRLOC', 5, 0)]
-    L = ['     H DFTACTGRP(*YES)' + hx, '      * %s - OfficeVibes/400' % name] + fs + cd + dspecs + rpg(body) + rpg(COMSR)
+    header = ['     H DFTACTGRP(*YES)' + hx] if control_spec else []
+    L = header + ['      * %s - OfficeVibes/400' % name] + fs + cd + dspecs + rpg(body) + rpg(shared)
     check(name, L, [f for f, m in files] + ([dsp] if dsp else []))
     SRC[name + '.RPGLE'] = L
-def small(name, fs, dspecs, body, files):
-    L = ['     H DFTACTGRP(*YES)', '      * %s - OfficeVibes/400' % name] + fs + dspecs + rpg(body)
+def small(name, fs, dspecs, body, files, *, control_spec=True):
+    header = ['     H DFTACTGRP(*YES)'] if control_spec else []
+    L = header + ['      * %s - OfficeVibes/400' % name] + fs + dspecs + rpg(body)
     check(name, L, files); SRC[name + '.RPGLE'] = L
 CLRIND = "1 | DO | 20 | I\nEVAL *IN(60 + I) = *OFF\n | ENDDO\n"
-def flush():
+def flush(*, newline=None):
     for n, L in SRC.items():
         for l in L:
             assert len(l) <= 80, (n, l)
@@ -494,4 +498,6 @@ def flush():
             dn = {l[6:21].strip() for l in L if len(l) > 6 and l[5] == 'D' and l[6:21].strip()}
             tags = {l[11:25].strip() for l in L if len(l) > 25 and l[5] == 'C' and l[25:35].strip() in ('BEGSR', 'KLIST', 'PLIST')}
             assert not (dn & tags), (n, 'field and subroutine share a name', dn & tags)
-        open(OUT + n, 'w').write('\n'.join(L) + '\n')
+        encoding = 'ascii' if newline is not None else None
+        with open(OUT + n, 'w', encoding=encoding, newline=newline) as output:
+            output.write('\n'.join(L) + '\n')

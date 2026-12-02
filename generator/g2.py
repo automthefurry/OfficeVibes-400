@@ -45,7 +45,9 @@ EVAL LGTEXT = PA3
  | WRITE | LOGREC
  | RETURN
 """, ['OVLOGP'])
-small('OVPRT', [F('OVPRTF', 'O', ' ', False, 'PRINTER', 'OFLIND(*IN90) USROPN', desig=' ')], [S('PA1', 1), S('PA2', 100)], """
+PRT_FILES = [F('OVPRTF', 'O', ' ', False, 'PRINTER', 'OFLIND(*IN90) USROPN', desig=' ')]
+PRT_FIELDS = [S('PA1', 1), S('PA2', 100)]
+PRT_BODY = """
 *ENTRY | PLIST
  | PARM | | PA1
  | PARM | | PA2
@@ -69,7 +71,8 @@ IF %OPEN(OVPRTF)
 ENDIF
 ENDSL
  | RETURN
-""", ['OVPRTF'])
+"""
+small('OVPRT', PRT_FILES, PRT_FIELDS, PRT_BODY, ['OVPRTF'])
 # ---------------- OVGSET: settings for the shared start-up routine ----------------
 small('OVGSET', [F('OVSETUP', 'I', ' ', True, 'DISK')], MIN + [S('PSET', 40), S('WOFF', 5)], """
 *ENTRY | PLIST
