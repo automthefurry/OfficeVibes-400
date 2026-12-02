@@ -1,0 +1,27 @@
+{
+  "base_ovsheet_sha256": "4c4fd2e930b40b8a884a3e8d4dd81df431a84b8692045a8dc978860f3b052831",
+  "compile_order": [
+    "OVSHT64.C",
+    "OVSHP64.RPGLE"
+  ],
+  "members": {
+    "OVSHP64.RPGLE": {
+      "compile_command": "CRTBNDRPG",
+      "member_type": "RPGLE",
+      "program": "OVSHEET",
+      "records": 1562,
+      "sha256": "a6a1fe57d760a7d9498117aca9cd1e474793228e157581f837a9938194249b34",
+      "spf": "QRPGLESRC",
+      "width": 80
+    },
+    "OVSHT64.C": {
+      "compile_command": "CRTBNDC",
+      "member_type": "C",
+      "program": "OVSHT64",
+      "records": 398,
+      "sha256": "328570e5f9792d4d0957dc60c2da7bfc93b8f1e2e737b3ee1c7ce7d141e9fd7c",
+      "spf": "QCSRC",
+      "width": 80
+    }
+  }
+}

@@ -37,7 +37,9 @@ OfficeVibes/400 is a hobby project inspired by IBM's OfficeVision. It runs on 52
 | **Administration** | Enroll users (optionally creating their sign-on), groups, an activity log, statistics, clean-up of old items, break messages to every display, and the reminder service |
 | **Everywhere** | Pick with the cursor, F1 help on every screen, F4 user lookup windows, and spooled printing |
 
-## Requirements
+For OS/400 **V3R2M0**, use the opt-in native source generator and private-library build. [V3R2 installation guide](docs/V3R2.md)
+
+## Requirements for the default build
 
 - An AS/400 or iSeries running **OS/400 V5R1** or later
 - **WebSphere Development Studio** (5722WDS), for the ILE RPG compiler, `CRTBNDRPG`

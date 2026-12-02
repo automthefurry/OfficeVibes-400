@@ -5,9 +5,10 @@ KEY1 = "KEY1 | KLIST\n | KFLD | | KUSER\n | KFLD | | KSTMP\n"
 # ---------------- OVNOTE ----------------
 s = Scr('OVNOTE'); lay_notes(s); s.edit('NEDIT', 'E')
 s.t(4, 3, 'Type your note, then press Enter.', 'COLOR(BLU)'); s.f('ENOTE', 72, 'B', 6, 3, 'CHECK(LC)', 'DSPATR(UL)'); s.save()
-prog('OVNOTE', [('OVNOTEP', 'U')], 'OVNOTE', listds('N', 66) + [S('LINE', 70), S('ULINE', 70), S('EDMODE', 1)] +
+NOTE_DSPEC = listds('N', 66) + [S('LINE', 70), S('ULINE', 70), S('EDMODE', 1)] + (
  DC('COLH', 'Opt  When              Note') + DC('FK1', '2=Change  4=Delete   or put the cursor on a note and press Enter') +
- DC('FK2', 'F1=Help  F3=Exit  F6=Add  F7/F8=Page  F9=Print'), KEY1 + "EVAL LAPP = 'NOTES'\n" +
+ DC('FK2', 'F1=Help  F3=Exit  F6=Add  F7/F8=Page  F9=Print'))
+NOTE_BODY = KEY1 + "EVAL LAPP = 'NOTES'\n" + (
  listmain('N', 'NLIST', 'OFCNOTE', find=True, deflt='2', r0=7, lcol=9, keys="""
 IF *IN06 = *ON
 EVAL EDMODE = 'A'
@@ -93,6 +94,7 @@ ENDIF
  | ENDSR
 """ + printall('PRINTN', "'Notes for ' + PGMUSR", 'KUSER | SETLL | NOTEREC', 'KUSER | READE(N) | NOTEREC', 'OVNOTEP',
    " | MOVE | NTSTMP | WSTMP\nEXSR FMTDT\n", "WDT + '  ' + NTTEXT"))
+prog('OVNOTE', [('OVNOTEP', 'U')], 'OVNOTE', NOTE_DSPEC, NOTE_BODY)
 # ---------------- OVTASK ----------------
 s = Scr('OVTASK'); lay_tasks(s); s.edit('TADD', 'A')
 s.t(4, 3, 'Task'); s.f('ATEXT', 72, 'B', 5, 3, 'CHECK(LC)', 'DSPATR(UL)')
